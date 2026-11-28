@@ -38,7 +38,8 @@ repeatable.
 
 ## Build from source
 
-Building requires Go and, when using the project task, [Task](https://taskfile.dev).
+Building requires Go and, when using the project task, go-tools' Task, installed once with
+`go install github.com/spin-stack/go-tools/cmd/task@latest`.
 
 ```sh
 git clone https://github.com/spin-stack/devcontainer-cli

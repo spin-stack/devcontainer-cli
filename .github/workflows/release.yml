@@ -38,12 +38,13 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       - id: resolve
         # Untrusted dispatch input passed via env (never interpolated into the
         # script) to avoid shell injection.
         env:
           VERSION_INPUT: ${{ inputs.version }}
-        run: go tool task release:resolve
+        run: task release:resolve
 
   # Hermetic gates — the same task targets CI runs on every push/PR.
   # The release is blocked unless these pass.
@@ -58,6 +59,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       # pnpm installs the reference, through the firewall (task reference); pnpm 11 needs Node 22.13+.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -66,15 +68,15 @@ jobs:
         with:
           node-version: "24"
 
-      - run: go tool task lint
-      - run: go tool task spec:compliance
-      - run: go tool task vuln
-      - run: go tool task test:race
-      - run: go tool task coverage
-      - run: go tool task test:integration
-      - run: go tool task reference
-      - run: go tool task parity:contract
-      - run: go tool task parity:network
+      - run: task lint
+      - run: task spec:compliance
+      - run: task vuln
+      - run: task test:race
+      - run: task coverage
+      - run: task test:integration
+      - run: task reference
+      - run: task parity:contract
+      - run: task parity:network
 
   # Runtime lane (real Docker containers). ubuntu-latest ships Docker.
   gate-runtime:
@@ -93,6 +95,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       # pnpm installs the reference, through the firewall (task reference); pnpm 11 needs Node 22.13+.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -104,17 +107,17 @@ jobs:
       # which the default docker driver cannot do — its precondition fails ~1s in.
       # Reuse the same runner prep as the go-cli.yml runtime job, or a tagged
       # release stalls on a default-driver runner.
-      - run: go tool task ci:prepare-runner
+      - run: task ci:prepare-runner
 
-      - run: go tool task reference
-      - run: go tool task test:e2e
-      - run: go tool task parity:runtime
+      - run: task reference
+      - run: task test:e2e
+      - run: task parity:runtime
       # OCI publish parity (features/templates publish into a throwaway registry).
       # Runs daily in go-cli.yml; gate it on release too so a tag cannot ship a
       # regression in the publish path that daily CI would only catch afterwards.
-      - run: go tool task parity:publish
+      - run: task parity:publish
       - if: always()
-        run: go tool task clean
+        run: task clean
 
   # Create the tag ONLY on the dispatch path and ONLY after the gates pass, so a
   # failing gate never leaves an orphan (immutable) tag. On a tag push this job is
@@ -132,10 +135,11 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       - env:
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
-        run: go tool task release:tag
+        run: task release:tag
 
   goreleaser:
     runs-on: ubuntu-latest
@@ -164,6 +168,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
 
       # syft powers the sboms: block in .goreleaser.yml and the image SBOM below.
       - uses: anchore/sbom-action/download-syft@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
@@ -184,7 +189,7 @@ jobs:
       - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
 
       # The released image's base, by digest from versions.yaml.
-      - run: go tool task release:env
+      - run: task release:env
 
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
@@ -198,13 +203,13 @@ jobs:
       - name: Smoke test (docker run --version)
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
-        run: go tool task release:smoke
+        run: task release:smoke
 
       - name: Record image digest
         id: digest
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
-        run: go tool task release:digest
+        run: task release:digest
 
       # Move the mutable :latest tag to this release's digest. Best-effort: a
       # `latest` tag is incompatible with GHCR immutable tags, so if the registry
@@ -213,13 +218,13 @@ jobs:
         continue-on-error: true
         env:
           RELEASE_DIGEST: ${{ steps.digest.outputs.digest }}
-        run: go tool task release:latest
+        run: task release:latest
 
       # Image-level SBOM + keyless provenance signature (release:sign).
       - name: Sign image and attest SBOM (cosign keyless)
         env:
           RELEASE_DIGEST: ${{ steps.digest.outputs.digest }}
-        run: go tool task release:sign
+        run: task release:sign
 
   # Non-gating: perf/distribution metrics recorded per release, never blocks.
   metrics:
@@ -234,6 +239,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       # pnpm installs the reference, through the firewall (task reference); pnpm 11 needs Node 22.13+.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -242,9 +248,9 @@ jobs:
         with:
           node-version: "24"
 
-      - run: go tool task build:cross
-      - run: go tool task reference
-      - run: go tool task metrics
+      - run: task build:cross
+      - run: task reference
+      - run: task metrics
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

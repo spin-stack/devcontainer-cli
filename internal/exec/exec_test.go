@@ -42,7 +42,7 @@ func helperArgs(args []string) []string {
 }
 
 // helperRunner runs this test binary as the helper process. GOCOVERDIR keeps a
-// binary built with coverage (as go tool mutate builds it) from warning on the
+// binary built with coverage (as mutate builds it) from warning on the
 // helper's stderr that it has nowhere to write its counters.
 func helperRunner(t *testing.T, env ...string) OSRunner {
 	return OSRunner{Env: append([]string{

@@ -5,7 +5,7 @@
 // no case result: the process fails, so a golden never records a typo.
 //
 // Bundled by build.mjs with reference/'s esbuild; regenerate the goldens with
-// `go tool task testdata:ts-oracle` (cmd/devtool ts-oracle).
+// `task testdata:ts-oracle` (cmd/devtool ts-oracle).
 import { URI } from 'vscode-uri';
 import { parseVersion, isEarlierVersion, getEntPasswdShellCommand } from '../../reference/src/spec-common/commonUtils';
 import { substitute, beforeContainerSubstitute, containerSubstitute } from '../../reference/src/spec-common/variableSubstitution';

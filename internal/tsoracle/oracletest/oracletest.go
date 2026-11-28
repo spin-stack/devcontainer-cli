@@ -57,7 +57,7 @@ func Run(t *testing.T, path string, impls map[string]Func) {
 		}
 		t.Run(cmp.Or(c.Name, c.Fn+"#"+strconv.Itoa(i)), func(t *testing.T) {
 			if c.Result == nil && c.Error == "" {
-				t.Fatal("no recorded result: run `go tool task testdata:ts-oracle`")
+				t.Fatal("no recorded result: run `task testdata:ts-oracle`")
 			}
 			if msg := verdict(c, check(impl, c)); msg != "" {
 				t.Error(msg)

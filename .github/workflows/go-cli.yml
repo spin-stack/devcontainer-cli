@@ -54,10 +54,13 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      # Task and every go-tools command, from go-tools' latest release, before any job's first
+      # `task`: no go.mod pins them, and an older pin of this action installs the same release.
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       - name: What this change broke, and whether a test noticed
         env:
           BASE: origin/${{ github.base_ref }}
-        run: go tool task mutate
+        run: task mutate
 
   lint-and-test:
     runs-on: ubuntu-latest
@@ -73,6 +76,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
 
       # golangci-lint's analysis of each package, which setup-go does not keep, keyed by content
       # inside, so any older copy is safe to start from: saved under the commit, restored from the
@@ -84,17 +88,17 @@ jobs:
           key: golangci-lint-${{ github.sha }}
           restore-keys: golangci-lint-
 
-      - run: go tool task lint
-      - run: go tool task spec:compliance
-      - run: go tool task vuln
-      - run: go tool task test:race
-      - run: go tool task coverage
+      - run: task lint
+      - run: task spec:compliance
+      - run: task vuln
+      - run: task test:race
+      - run: task coverage
       - name: Coverage summary
         if: always()
-        run: go tool task coverage:summary SRC=coverage.out TITLE="unit (hermetic)"
-      - run: go tool task test:integration
-      - run: go tool task build
-      - run: go tool task build:smoke
+        run: task coverage:summary SRC=coverage.out TITLE="unit (hermetic)"
+      - run: task test:integration
+      - run: task build
+      - run: task build:smoke
 
       # Binary covdata for the cross-lane merge (coverage-report job).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -114,11 +118,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
 
-      - run: go tool task coverage:e2e
+      - run: task coverage:e2e
       - name: Coverage summary
         if: always()
-        run: go tool task coverage:summary SRC=artifacts/coverage/data/e2e TITLE=e2e
+        run: task coverage:summary SRC=artifacts/coverage/data/e2e TITLE=e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -126,7 +131,7 @@ jobs:
           path: artifacts/coverage/data/e2e
           if-no-files-found: error
       - if: always()
-        run: go tool task clean
+        run: task clean
 
   # Hermetic parity gate: read-configuration golden comparison + the contract
   # lane of the parity matrix (flag validation / output contract, no Docker).
@@ -143,6 +148,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       # pnpm installs the reference, through the firewall (task reference); pnpm 11 needs Node 22.13+.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -151,18 +157,18 @@ jobs:
         with:
           node-version: "24"
 
-      - run: go tool task reference
-      - run: go tool task parity:contract
-      - run: go tool task parity:network
+      - run: task reference
+      - run: task parity:contract
+      - run: task parity:network
       # Coverage is measured separately with an instrumented Go binary. Keep the
       # functional parity run above release-like, and avoid conflating subprocess
       # coverage with the hermetic unit profile.
-      - run: go tool task coverage:parity-contract
+      - run: task coverage:parity-contract
       - name: Coverage summary
         if: always()
-        run: go tool task coverage:summary SRC=artifacts/coverage/data/contract TITLE=parity:contract
+        run: task coverage:summary SRC=artifacts/coverage/data/contract TITLE=parity:contract
       - if: always()
-        run: go tool task reference:commit
+        run: task reference:commit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -191,8 +197,9 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       - id: check
-        run: go tool task ci:daily-changes
+        run: task ci:daily-changes
 
   # Single sharded runtime parity matrix, parameterized by event:
   #   push/PR — SCOPED to the commands the diff can affect (devtool parity-affected),
@@ -242,13 +249,14 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       - name: Plan this run
         id: plan
         # A pull request's diff is its base..head; a push's, what it moved the branch from..to.
         env:
           DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           DIFF_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: go tool task parity:plan
+        run: task parity:plan
       - if: steps.plan.outputs.run == 'true'
         uses: ./.github/actions/setup-parity-runtime
       # push/PR: scoped, plain binary — a fast gate.
@@ -256,16 +264,16 @@ jobs:
         if: steps.plan.outputs.run == 'true' && (github.event_name == 'push' || github.event_name == 'pull_request')
         env:
           PARITY_COMMAND: ${{ steps.plan.outputs.commands }}
-        run: go tool task parity:runtime
+        run: task parity:runtime
       # daily: full matrix, instrumented binary — gates parity AND measures coverage.
       - name: Run parity (full, instrumented)
         if: steps.plan.outputs.run == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-        run: go tool task coverage:parity-runtime
+        run: task coverage:parity-runtime
       - name: Coverage summary
         if: always() && steps.plan.outputs.run == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-        run: go tool task coverage:summary SRC=artifacts/coverage/data/runtime TITLE="parity:runtime shard $PARITY_SHARD_INDEX"
+        run: task coverage:summary SRC=artifacts/coverage/data/runtime TITLE="parity:runtime shard $PARITY_SHARD_INDEX"
       - if: always() && steps.plan.outputs.run == 'true'
-        run: go tool task reference:commit
+        run: task reference:commit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always() && steps.plan.outputs.run == 'true'
         with:
@@ -280,7 +288,7 @@ jobs:
           path: artifacts/coverage/data/runtime
           if-no-files-found: error
       - if: always() && steps.plan.outputs.run == 'true'
-        run: go tool task clean
+        run: task clean
 
   # Publish parity (features/templates → ephemeral OCI registry). Daily only, its own
   # job so it doesn't steal a runtime shard's runner.
@@ -296,10 +304,10 @@ jobs:
         with:
           submodules: recursive
       - uses: ./.github/actions/setup-parity-runtime
-      - run: go tool task coverage:parity-publish
+      - run: task coverage:parity-publish
       - name: Coverage summary
         if: always()
-        run: go tool task coverage:summary SRC=artifacts/coverage/data/publish TITLE=parity:publish
+        run: task coverage:summary SRC=artifacts/coverage/data/publish TITLE=parity:publish
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -307,7 +315,7 @@ jobs:
           path: artifacts/coverage/data/publish
           if-no-files-found: error
       - if: always()
-        run: go tool task clean
+        run: task clean
 
   # Single gate + cross-lane coverage for ALL events (absorbs the old push/PR
   # parity-runtime aggregator, the daily report, and the per-PR coverage-report):
@@ -324,15 +332,16 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
       - name: Download all lane covdata
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: covdata-*
           path: artifacts/coverage/data
       - name: Normalize lane dirs
-        run: go tool task coverage:unpack
+        run: task coverage:unpack
       - name: Merged coverage report
-        run: go tool task coverage:merge
+        run: task coverage:merge
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: covdata-merged
@@ -344,7 +353,7 @@ jobs:
         env:
           RUNTIME_RESULT: ${{ needs.parity-runtime.result }}
           PUBLISH_RESULT: ${{ needs.parity-publish-full.result }}
-        run: go tool task parity:gate
+        run: task parity:gate
 
   cross-compile:
     runs-on: ubuntu-latest
@@ -355,5 +364,6 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
 
-      - run: go tool task build:cross
+      - run: task build:cross

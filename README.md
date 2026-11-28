@@ -159,6 +159,7 @@ flags, limitations, and automation-friendly JSON output.
 The usual local development loop is:
 
 ```sh
+go install github.com/spin-stack/go-tools/cmd/task@latest   # once
 task build
 task test:unit
 task test:integration
