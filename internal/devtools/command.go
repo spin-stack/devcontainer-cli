@@ -584,7 +584,7 @@ func refreshTSOracleFiles(root string, oracle func(request []byte) ([]byte, erro
 		fmt.Fprintln(errw, "updated", p)
 	}
 	if check && len(stale) > 0 {
-		return fmt.Errorf("stale ts-oracle goldens, run `go tool task testdata:ts-oracle`: %s", strings.Join(stale, ", "))
+		return fmt.Errorf("stale ts-oracle goldens, run `task testdata:ts-oracle`: %s", strings.Join(stale, ", "))
 	}
 	fmt.Fprintf(errw, "%d ts-oracle goldens checked\n", len(paths))
 	return nil

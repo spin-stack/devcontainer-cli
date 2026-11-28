@@ -1,5 +1,5 @@
-# Every input this repository pins, written once: `go tool task versions` says what is behind,
-# `go tool task bump NAME=<name>` moves one, and internal/devtools/versions_gate_test.go fails on a
+# Every input this repository pins, written once: `task versions` says what is behind,
+# `task bump NAME=<name>` moves one, and internal/devtools/versions_gate_test.go fails on a
 # pin written anywhere else. GitHub Actions are pinned by commit in the workflows; Dependabot
 # moves those, as go.sum is Go's.
 

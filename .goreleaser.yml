@@ -10,7 +10,7 @@ before:
   hooks:
     - go mod tidy
     # What archives: and dockers_v2: ship beside the binary: the licences of what it links.
-    - go tool task release:notices
+    - task release:notices
     # NOTE: `go test ./...` is intentionally NOT run here. It would sweep the
     # Docker/network parity suites and reference/node_modules. Gating lives in
     # the CI / tag workflow (.github/workflows/release.yml), not the release hook.
