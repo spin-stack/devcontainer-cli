@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       - id: resolve
         # Untrusted dispatch input passed via env (never interpolated into the
         # script) to avoid shell injection.
@@ -59,12 +59,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       # pnpm installs the reference, through the firewall (task reference); pnpm 11 needs Node 22.13+.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.27.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
 
@@ -95,12 +95,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       # pnpm installs the reference, through the firewall (task reference); pnpm 11 needs Node 22.13+.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.27.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
       # parity:runtime exports build cache (build.cache-to-*, build.output-oci-*),
@@ -135,7 +135,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       - env:
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
@@ -168,7 +168,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
 
       # syft powers the sboms: block in .goreleaser.yml and the image SBOM below.
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
@@ -239,12 +239,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       # pnpm installs the reference, through the firewall (task reference); pnpm 11 needs Node 22.13+.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.27.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
 

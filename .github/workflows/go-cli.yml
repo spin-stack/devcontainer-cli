@@ -56,7 +56,7 @@ jobs:
           go-version-file: go.mod
       # Task and every go-tools command, from go-tools' latest release, before any job's first
       # `task`: no go.mod pins them, and an older pin of this action installs the same release.
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       - name: What this change broke, and whether a test noticed
         env:
           BASE: origin/${{ github.base_ref }}
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
 
       # golangci-lint's analysis of each package, which setup-go does not keep, keyed by content
       # inside, so any older copy is safe to start from: saved under the commit, restored from the
@@ -118,7 +118,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
 
       - run: task coverage:e2e
       - name: Coverage summary
@@ -148,12 +148,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       # pnpm installs the reference, through the firewall (task reference); pnpm 11 needs Node 22.13+.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.27.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
 
@@ -197,7 +197,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       - id: check
         run: task ci:daily-changes
 
@@ -249,7 +249,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       - name: Plan this run
         id: plan
         # A pull request's diff is its base..head; a push's, what it moved the branch from..to.
@@ -332,7 +332,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
       - name: Download all lane covdata
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -364,6 +364,6 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@116dfa6befab594f25ad4553e375061e3fa80f27 # v20261128.01
+      - uses: spin-stack/go-tools@b8c05cf44fbff84f5fe6c52e7e2a595cef315290 # v20261201.01
 
       - run: task build:cross
