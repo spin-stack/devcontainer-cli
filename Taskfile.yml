@@ -32,8 +32,14 @@ includes:
   # (go-tools' internal/tasks/tasks.yml). RELEASE says how this repository is released, and
   # release refuses with it: release.yml, dispatched, tags a commit its own gate passed on, and
   # GoReleaser builds the archives from that tag into a draft.
+  # Task's own binary sets no GO_TOOLS_TASKS, and an include whose taskfile is the empty string
+  # names the including directory: the root included itself, and every command under that binary
+  # was "include cycle detected" rather than a run. So the taskfile falls back to the path go-tools
+  # documents, and the include is optional because this repository has no such file: Task's own
+  # binary skips it and runs the tasks below, and the five common names are not there.
   common:
-    taskfile: "{{.GO_TOOLS_TASKS}}"
+    taskfile: "{{.GO_TOOLS_TASKS | default `.go-tools/tasks.yml`}}"
+    optional: true
     flatten: true
     vars:
       RELEASE:
