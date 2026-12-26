@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - uses: spin-stack/go-tools@d028cc74faca5349be27990e32dd4af630c199ea # v20261215.01
+      - uses: spin-stack/go-tools@e11ae0c08621ddd95be5c800536446bdb9cdd046 # v20261222.01
       - name: Propose the pins CI checks at their newest
         env:
           GITHUB_TOKEN: ${{ github.token }}
