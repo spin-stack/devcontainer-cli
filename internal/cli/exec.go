@@ -135,11 +135,11 @@ func runExec(ctx context.Context, opts *execOpts, cmdArgs []string) error {
 	}
 	defer closeLog()
 
+	// No Version: the reference omits the logger header on exec (omitLoggerHeader).
 	logger := log.New(log.Options{
-		Version: cliVersion(),
-		Level:   log.ParseLevel(opts.logLevel),
-		Format:  opts.logFormat,
-		Writer:  logDst,
+		Level:  log.ParseLevel(opts.logLevel),
+		Format: opts.logFormat,
+		Writer: logDst,
 	})
 
 	cwd, _ := os.Getwd()
