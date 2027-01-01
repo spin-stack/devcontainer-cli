@@ -42,6 +42,26 @@ func TestExecCommandArguments(t *testing.T) {
 	}
 }
 
+func TestExecWritesNoVersionLine(t *testing.T) {
+	for _, format := range []string{"text", "json"} {
+		t.Run(format, func(t *testing.T) {
+			logFile := filepath.Join(t.TempDir(), "exec.log")
+			missing := filepath.Join(t.TempDir(), "missing.json")
+			// The run stops at the missing configuration, after the logger is made.
+			if _, err := runExecCommand(t, "--container-id", "c", "--config", missing, "--log-format", format, "--log-file", logFile, "true"); err == nil {
+				t.Fatal("want the missing configuration's error")
+			}
+			data, err := os.ReadFile(logFile)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(data), log.BannerLine(cliVersion())) {
+				t.Errorf("log = %q, want no version line on exec", data)
+			}
+		})
+	}
+}
+
 func TestExecDefaultsToCwd(t *testing.T) {
 	cases := []struct {
 		opts execOpts

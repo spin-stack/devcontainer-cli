@@ -137,6 +137,8 @@ runs the official CLI is unaffected:
   missing (`Dev container config (<path>) not found.`) or cannot be loaded.
   Earlier releases ignored those flags without a workspace folder and ran the
   command despite a configuration error.
+- `exec` no longer starts its log with the version header, on stderr and in
+  `--log-file`, as in the official CLI.
 - `read-configuration` looks up the workspace's container (or the one
   `--id-label` names) as the official CLI does, and exits 1 with nothing on
   stdout when that lookup fails, including when no Docker engine is reachable.
